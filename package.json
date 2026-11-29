@@ -2,9 +2,9 @@
   "name": "whale-guide",
   "version": "0.3.0",
   "private": true,
-  "description": "Whale Guide: static site, no build step. npm start serves it on http://localhost:5500",
+  "description": "Deepwatch: static site, no build step. npm start serves it on http://localhost:5520",
   "scripts": {
-    "start": "npx --yes http-server -p 5500 -c-1 -o",
+    "start": "npx --yes http-server -p 5520 -c-1 --cors -o",
     "data": "python tools/copy_data.py",
     "ranges": "node tools/build_ranges.js"
   },

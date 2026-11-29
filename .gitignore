@@ -4,3 +4,13 @@ backup/
 Thumbs.db
 *.log
 .vscode/
+
+# Python backend: local environment, secrets and the generated database
+.venv/
+__pycache__/
+.pytest_cache/
+backend/.env
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+CLAUDE.md

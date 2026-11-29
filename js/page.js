@@ -19,18 +19,16 @@
     return `
       <article class="card" id="species-${s.id}" data-species="${s.id}" tabindex="-1" aria-labelledby="name-${s.id}">
         <div class="card-top">
-          <div>
-            <h3 id="name-${s.id}">${s.name}</h3>
-            <p class="latin">${s.scientificName}</p>
-          </div>
           <span class="iucn" data-code="${s.status}" title="IUCN: ${D.conservationCodes[s.status]}"><b>${s.status}</b>${D.conservationCodes[s.status]}</span>
+          <h3 id="name-${s.id}">${s.name}</h3>
+          <p class="latin">${s.scientificName}</p>
         </div>
         <figure class="card-image">
           <img src="${s.image}" alt="${s.name}" loading="lazy" onerror="this.classList.add('img-missing')">
-          ${s.sound ? `<button type="button" class="listen" data-sound="${s.id}" aria-pressed="false" title="${s.sound.note}">
-            <span class="listen-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="listen-text">Listen: ${s.sound.label.toLowerCase()}</span>
-          </button>` : ''}
         </figure>
+        ${s.sound ? `<button type="button" class="listen" data-sound="${s.id}" aria-pressed="false" title="${s.sound.note}">
+          <span class="listen-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="listen-text">Listen: ${s.sound.label.toLowerCase()}</span>
+        </button>` : ''}
         <p class="card-summary">${s.summary}</p>
         <dl class="facts">
           <div><dt>Length</dt><dd>${num(s.length.min)}–${num(s.length.max)} m</dd></div>
@@ -41,7 +39,10 @@
           <p class="months-label">Best months</p>
           <div class="months">${MONTHS.map((m, i) => `<span class="${months.has(i + 1) ? 'good' : ''}" data-month="${i + 1}" title="${m}">${m[0]}</span>`).join('')}</div>
         </div>
-        <p class="card-sources">Sources: ${(s.sources || []).map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.name.split(',')[0].replace(' species page', '')}</a>`).join(', ')}${s.sound ? `. Sound: <a href="${s.sound.source}" target="_blank" rel="noopener">${s.sound.credit}</a>` : ''}</p>
+        <details class="card-more">
+          <summary>Sources</summary>
+          <p class="card-sources">${(s.sources || []).map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.name.split(',')[0].replace(' species page', '')}</a>`).join(', ')}${s.sound ? `. Sound: <a href="${s.sound.source}" target="_blank" rel="noopener">${s.sound.credit}</a>` : ''}</p>
+        </details>
         <div class="card-foot">
           <span class="places">${places}${s.sightings.length > 2 ? ` and ${s.sightings.length - 2} more` : ''}</span>
           <span class="card-links">
@@ -52,12 +53,32 @@
       </article>`;
   }
 
+  /* Water pressure: about one extra atmosphere for every 10 metres of depth */
+  const atm = (m) => Math.round(1 + m / 10);
+
+  /* The line you cross when you sink into a deeper zone (design pass 1, 2026-11-28) */
+  const THRESHOLD_TEXT = {
+    twilight: 'Sunlight ends here. Below this line, less than one percent of it is left.',
+    midnight: 'No sunlight reaches below this line. The only light now comes from animals.',
+  };
+  function thresholdHTML(z) {
+    if (!z.top) return '';
+    return `
+      <div class="zone-threshold" aria-hidden="true">
+        <span class="zt-rule"></span>
+        <p class="zt-depth">${num(z.top)}<small> m</small></p>
+        <p class="zt-meta">≈ ${atm(z.top)} atm of pressure</p>
+        <p class="zt-text">${THRESHOLD_TEXT[z.id] || ''}</p>
+      </div>`;
+  }
+
   function buildZones() {
     document.getElementById('zones').innerHTML = D.depthZones.map((z) => {
       const list = D.species.filter((s) => s.depthZone === z.id).sort((a, b) => b.length.max - a.length.max);
       const [first, ...rest] = z.name.split(' ');
       return `
         <section class="zone" id="zone-${z.id}" data-zone="${z.id}" data-top="${z.top}" data-bottom="${z.bottom}" aria-labelledby="zh-${z.id}">
+          ${thresholdHTML(z)}
           <div class="inner">
             <header class="zone-head">
               <div class="zone-depth">${num(z.top)}–${num(z.bottom)}<small> m</small></div>
@@ -149,6 +170,46 @@
     window.Lineup = { pick };
   }
 
+  /* ---------- Dive chart: each whale on one depth axis, 0 to 3,000 m (design pass 1, 2026-11-28) ----------
+     The scale is linear, so the thin sunlit band at the top shows how shallow most of the ocean's light is. */
+  function buildDiveChart() {
+    const plot = document.getElementById('dive-plot');
+    if (!plot) return;
+    const MAX = 3000;
+    const sorted = [...D.species].sort((a, b) => a.dive.recordMeters - b.dive.recordMeters);
+    const share = (m) => Math.min(m / MAX, 1).toFixed(4);
+
+    plot.querySelector('.dc-bands').innerHTML = D.depthZones.map((z) =>
+      `<span data-zone="${z.id}" style="--top:${share(z.top)};--bottom:${share(z.bottom)}"></span>`).join('');
+    const legend = document.getElementById('dive-legend');
+    if (legend) legend.innerHTML = D.depthZones.map((z) =>
+      `<span data-zone="${z.id}"><i aria-hidden="true"></i>${z.name} <small>${num(z.top)}–${num(z.bottom)} m</small></span>`).join('') +
+      '<span class="dc-key"><i aria-hidden="true"></i>usual depth</span>';
+    plot.querySelector('.dc-axis').innerHTML = [0, 200, 500, 1000, 1500, 2000, 2500, 3000].map((m) =>
+      `<span style="--at:${share(m)}">${num(m)} m</span>`).join('');
+    plot.querySelector('.dc-whales').innerHTML = sorted.map((s, i) => `
+      <li style="--rec:${share(s.dive.recordMeters)};--typ:${share(s.dive.typicalMeters)};--i:${i}" data-zone="${s.depthZone}">
+        <button type="button" class="dc-whale" data-go="${s.id}" aria-label="${s.name}: usually ${num(s.dive.typicalMeters)} m, deepest recorded dive ${num(s.dive.recordMeters)} m. Go to card">
+          <img src="${s.image}" alt="" loading="lazy" onerror="this.classList.add('img-missing')">
+          <span class="dc-line"><i class="dc-typ"></i></span>
+          <span class="dc-label"><b>${num(s.dive.recordMeters)} m</b>${s.name}</span>
+        </button>
+      </li>`).join('');
+
+    plot.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (!b) return;
+      const card = document.getElementById('species-' + b.dataset.go);
+      if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.focus({ preventScroll: true }); }
+    });
+
+    // the lines drop once, when the chart comes into view
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { plot.classList.add('in'); io.disconnect(); } }, { threshold: 0.25 });
+      io.observe(plot);
+    } else plot.classList.add('in');
+  }
+
   /* ---------- Filtering ---------- */
   const filter = { teeth: '', status: [], month: null };
 
@@ -188,8 +249,8 @@
 
   /* ---------- Conservation status bars ---------- */
   function buildStatusBars() {
-    const order = ['EN', 'VU', 'LC', 'DD'];
-    const color = { EN: 'var(--iucn-en)', VU: 'var(--iucn-vu)', LC: 'var(--iucn-lc)', DD: 'var(--iucn-dd)' };
+    const order = ['CR', 'EN', 'VU', 'LC', 'DD'];
+    const color = { CR: 'var(--iucn-cr)', EN: 'var(--iucn-en)', VU: 'var(--iucn-vu)', LC: 'var(--iucn-lc)', DD: 'var(--iucn-dd)' };
     document.getElementById('status-bars').innerHTML = order.map((c) => {
       const list = D.species.filter((s) => s.status === c);
       return `<div class="sb-row"><span>${D.conservationCodes[c]}</span>
@@ -201,6 +262,7 @@
   /* ---------- Depth gauge and dark header ---------- */
   function trackDepth() {
     const value = document.getElementById('dg-value');
+    const meta = document.getElementById('dg-meta');
     const cursor = document.getElementById('dg-cursor');
     const gauge = document.querySelector('.depth-gauge');
     const header = document.querySelector('.site-header');
@@ -222,6 +284,7 @@
       }
       const surfaced = mid > map.offsetTop;
       value.textContent = surfaced ? 'Surface' : `−${num(Math.round(m))} m`;
+      if (meta) meta.textContent = surfaced ? '' : `≈ ${atm(m)} atm`;
       cursor.style.top = place(surfaced ? 0 : m) + '%';
       gauge.classList.toggle('visible', mid > zones[0].offsetTop && !surfaced);
       header.classList.toggle('dark', window.scrollY > 40);
@@ -235,6 +298,7 @@
 
   buildZones();
   buildLineup();
+  buildDiveChart();
   bindFilters();
   buildStatusBars();
   trackDepth();

@@ -19,7 +19,7 @@ const RANGES = {
   gray:     { note: 'North Pacific only: from Baja California and Mexico to the Bering and Chukchi seas, plus a small western population off Russia.', boxes: [[-180, 20, -108, 72], [130, 40, 165, 62]] },
   bowhead:  { note: 'Arctic and sub-Arctic waters only, close to the sea ice.', boxes: [[-180, 60, 180, 86]] },
   pilot:    { note: 'Warm temperate and tropical waters of all oceans, mostly over deep slopes near islands and coasts.', boxes: [[-180, -45, 180, 50]] },
-  risso:    { note: 'Temperate and tropical waters of all oceans, roughly from 64°N to 46°S, including the Mediterranean.', boxes: [[-180, -46, 180, 64]] },
+  right:    { note: 'Western North Atlantic only: calves off the southeastern USA in winter, feeds from New England into Canadian waters.', boxes: [[-81.5, 25, -50, 52]] },
   beluga:   { note: 'Arctic and sub-Arctic coasts, plus an isolated group in the St. Lawrence estuary.', boxes: [[-180, 55, 180, 86], [-72, 46.5, -66, 50]] },
 };
 const out = {};
