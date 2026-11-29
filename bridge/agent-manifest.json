@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "deepwatch"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

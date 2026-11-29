@@ -1,0 +1,87 @@
+{
+  "brand": "Deepwatch Guide",
+  "networks": [
+    {
+      "name": "deepwatch",
+      "front_man": "guide",
+      "hocon": "./deepwatch.network.json",
+      "description": "Ask the Guide about whales: how they live, where and when to watch them, and how to do it ethically.",
+      "tags": [
+        "agentified-website",
+        "whales",
+        "wildlife",
+        "conservation"
+      ],
+      "sample_queries": [
+        "How deep can a sperm whale dive, and what does it eat?",
+        "Where can I see humpback whales in February?",
+        "Which species are endangered? Show only those cards.",
+        "Is whale watching in Húsavík ethical?",
+        "Play the blue whale's song.",
+        "Can you book me a whale watching tour?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "mock": false,
+    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only, until the Ocean Conditions site is linked."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "deepwatch",
+    "front_man": "guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1e3a8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "deepwatch",
+        "front_man": "guide",
+        "aliases": [
+          "deepwatch",
+          "guide"
+        ],
+        "url": "deepwatch"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "listSpecies",
+      "getSpeciesInfo",
+      "getSpotEthics",
+      "filterSpecies",
+      "goToSpecies",
+      "playSound",
+      "showOnMap",
+      "showSightings"
+    ]
+  }
+}

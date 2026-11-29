@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "deepwatch",
+      "front_man": "guide",
+      "aliases": [
+        "deepwatch",
+        "guide"
+      ],
+      "url": "deepwatch"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
