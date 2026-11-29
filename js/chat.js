@@ -28,7 +28,7 @@
   }
   toggle.addEventListener('click', () => openPanel(panel.dataset.open !== 'true'));
   document.getElementById('chat-close').addEventListener('click', () => openPanel(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('consent').hidden && document.getElementById('settings').hidden) openPanel(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('consent').hidden && !document.querySelector('dialog[open]')) openPanel(false); });
 
   /* ---------- Rendering ---------- */
   function scrollDown() { messages.scrollTop = messages.scrollHeight; }
@@ -64,11 +64,11 @@
     setAgent(to); await wait(250);
   }
   async function action(name, args) {
-    addTrace(`site action <code>${name}(${escape(JSON.stringify(args))})</code>`);
     await wait(300);
     const r = await window.SiteActions.run(name, args);
     window.AgentNet?.action(name, r.ok);
     if (!r.ok) addError('Action rejected', escape(r.error));
+    else window.AgentReceipts?.add(name, args, r.result);   // "Map · 4 spots for Blue whale" (js/receipts.js)
     return r.result;
   }
 
@@ -165,7 +165,7 @@
 
   async function explainThreats() {
     await handOff('guide', 'conservation-expert');
-    const r = await action('filterSpecies', { status: ['EN', 'VU'] });
+    const r = await action('filterSpecies', { status: ['CR', 'EN', 'VU'] });
     await typing();
     const list = r.visibleSpecies.map((id) => P.speciesById[id]);
     addMessage('conservation-expert', `<p>${list.length} species in this guide are threatened: ${list.map((s) => `<strong>${s.name}</strong> (${D.conservationCodes[s.status].toLowerCase()})`).join(', ')}.</p><p>The biggest dangers are ship strikes, entanglement in fishing gear and underwater noise. I filtered the cards to show these species.</p>`);
@@ -232,18 +232,7 @@
     if (b) send(b.dataset.ask);
   });
 
-  /* ---------- Model settings (bring your own key, interface only for now) ---------- */
-  const settings = document.getElementById('settings');
-  const byokFields = ['settings-url', 'settings-model', 'settings-key'].map((id) => document.getElementById(id));
-  document.getElementById('settings-open').addEventListener('click', () => { settings.hidden = false; });
-  document.getElementById('settings-cancel').addEventListener('click', () => { settings.hidden = true; });
-  settings.addEventListener('change', (e) => {
-    if (e.target.name === 'source') byokFields.forEach((el) => { el.disabled = e.target.value !== 'byok'; });
-  });
-  document.getElementById('settings-form').addEventListener('submit', (e) => {
-    e.preventDefault(); settings.hidden = true;
-    addTrace('model setting saved (demo: not used yet)');
-  });
+  /* Model settings now live in the runtime's AI model settings panel (site.js). */
 
   /* ---------- Start ---------- */
   addMessage('guide', '<p>Hi, I\'m the Guide. I work with three experts who introduce whales and find the right place and time for you to see them.</p><p>Ask about a species, plan a trip, or find out which whales are endangered.</p>');

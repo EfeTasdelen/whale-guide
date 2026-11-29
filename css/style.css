@@ -1,4 +1,4 @@
-/* Whale Guide
+/* Deepwatch
    Layout idea: the page is a dive. Colour darkens from the surface (light blue) down to the midnight zone (black);
    each depth zone shows the whales that hunt there. The chat panel stays fixed on the right. */
 :root {
@@ -19,6 +19,7 @@
   --glass-edge: rgba(170, 225, 235, 0.16);
 
   
+  --iucn-cr: #ff4f6d;
   --iucn-en: #ff8b6b;
   --iucn-vu: #f2c35b;
   --iucn-lc: #8fd3a8;
@@ -206,6 +207,7 @@ body.chat-open .hero-whale { width: min(56vw, 760px); left: 12%; }
   background: rgba(255,255,255,.06); color: var(--foam);
 }
 .iucn b { display: grid; place-items: center; width: 26px; height: 22px; border-radius: 999px; font-size: 11px; color: var(--midnight); letter-spacing: .04em; }
+.iucn[data-code="CR"] b { background: var(--iucn-cr); }
 .iucn[data-code="EN"] b { background: var(--iucn-en); }
 .iucn[data-code="VU"] b { background: var(--iucn-vu); }
 .iucn[data-code="LC"] b { background: var(--iucn-lc); }
@@ -752,7 +754,8 @@ body.chat-open .hero-whale, body.chat-open canvas.hero-whale { width: min(66vw, 
 .map-section .leaflet-control-attribution a { color: inherit !important; }
 
 /* ===== Whale sounds (js/sound.js, 2026-11-18) ===== */
-.listen { position: absolute; left: 6px; bottom: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+/* Sits below the whale picture, not over it, so it never covers the whale (2026-11-28) */
+.listen { position: relative; align-self: flex-start; margin: -6px 0 0; display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--zone-accent, #4ff0ff) 40%, transparent);
   background: rgba(4, 16, 36, .72); color: #eaf6f7; font: 600 12px/1 var(--font-text); cursor: pointer; transition: background .2s, border-color .2s; }
 .listen:hover { border-color: var(--zone-accent, #4ff0ff); }
@@ -839,3 +842,305 @@ body.chat-open .hero-whale, body.chat-open canvas.hero-whale { width: min(66vw, 
 }
 @media (prefers-reduced-motion: reduce) { .lu-whale { animation: none; } .lu-ruler::before { transition: none; } }
 .card-links { display: inline-flex; gap: 16px; }
+
+
+/* ---------- Live agents (runtime/) inside the chat panel ---------- */
+.chat-modes { display: flex; gap: 4px; padding: 3px; margin-bottom: 8px; border-radius: 999px; border: 1px solid var(--glass-edge); }
+.chat-modes button { flex: 1; border: 0; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; background: transparent; color: var(--foam-dim); }
+.chat-modes button[aria-selected="true"] { background: var(--foam); color: var(--navy); font-weight: 600; }
+.chat-modes button:disabled { opacity: .45; cursor: default; }
+.chat-status { margin: 0 0 8px; font-size: 12px; color: var(--foam-dim); }
+.chat[data-mode="live"] .chat-status { display: none; }
+.demo-chat, .live-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.demo-chat[hidden], .live-chat[hidden] { display: none; }
+
+#agent-app {
+  --ns-font: "Instrument Sans", system-ui, sans-serif;
+  --ns-bg: transparent;
+  --ns-fg: var(--foam);
+  --ns-primary: #1e3a8a;
+  --ns-accent: #1e3a8a;
+  --ns-border: var(--glass-edge);
+  --ns-panelbg: #071827;
+  --ns-msgbg: rgba(255, 255, 255, .06);
+  --ns-muted: var(--foam-dim);
+  color: var(--foam);
+}
+#agent-app [data-ns-slot="header"] { display: none; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { flex: 1; min-height: 0; }
+#agent-app .ns-chat { background: transparent; min-height: 0 !important; }
+#agent-app [data-ns-slot="settings"] { max-height: 45vh; overflow: auto; }
+#agent-app input, #agent-app select, #agent-app textarea { color: var(--foam); background: rgba(255,255,255,.05); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app button { margin: 0; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-choice { color: var(--foam); }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent { background: #2a2410; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app a { color: var(--glow); }
+body > dialog { color: #1f2328; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+body > dialog button { margin-right: 8px; }
+.chat-status.flash { animation: status-flash 1.2s; }
+@keyframes status-flash { 0%, 40% { color: var(--foam); text-shadow: 0 0 8px var(--glow); } }
+
+/* ==========================================================================
+   Design pass 1 (2026-11-28): simpler cards, depth thresholds, dive chart.
+   To go back: delete this block and copy backup/before-design-1/ over index.html, css/style.css and js/page.js.
+   ========================================================================== */
+
+/* ---------- Cards: status above the name, so long names get the full width; bigger picture; sources folded ---------- */
+.card { gap: 14px; }
+.card-top { flex-direction: column; justify-content: flex-start; gap: 0; }
+.card-top .iucn { margin-bottom: 14px; }
+.card h3 { font-size: clamp(27px, 2.3vw, 31px); line-height: 1.02; text-wrap: balance; }
+.card-image { margin: 0 -22px; aspect-ratio: 2 / 1; border-radius: 0; }
+.card-more { margin-top: -4px; }
+.card-more summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--foam-dim); }
+.card-more summary::-webkit-details-marker { display: none; }
+.card-more summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.card-more[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+.card-more summary:hover, .card-more summary:focus-visible { color: var(--zone-accent, var(--foam)); }
+.card-more .card-sources { margin-top: 8px; }
+
+/* ---------- Depth thresholds: the line you cross into a deeper zone ---------- */
+.zone-threshold { position: relative; margin: -56px 0 88px; padding: 0 var(--gutter-right) 0 var(--gutter); text-align: center; }
+.zt-rule { display: block; height: 1px; margin-bottom: 34px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--zone-accent) 80%, transparent) 20%, color-mix(in srgb, var(--zone-accent) 80%, transparent) 80%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--zone-accent) 60%, transparent); }
+.zt-depth { margin: 0; font: 900 clamp(64px, 10vw, 150px)/.85 var(--font-display); letter-spacing: -.01em; color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--zone-accent) 85%, transparent); font-variant-numeric: tabular-nums; }
+.zt-depth small { font-size: .32em; -webkit-text-stroke: 0; color: var(--foam-dim); letter-spacing: .04em; }
+.zt-meta { margin: 16px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--zone-accent); }
+.zt-text { margin: 0 auto; max-width: 34ch; font: italic 400 clamp(19px, 2vw, 24px)/1.3 var(--font-serif); color: var(--foam-dim); text-wrap: balance; }
+
+/* Pressure under the depth on the gauge */
+.dg-meta { margin-top: -8px; font-size: 12px; letter-spacing: .08em; color: var(--foam-dim); font-variant-numeric: tabular-nums; }
+
+/* In the midnight zone the cards are almost black and only glow at the edge, like animals that make their own light */
+.zone[data-zone="midnight"] .card { background: rgba(2, 3, 10, .86);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--biolum) 14%, transparent), 0 0 48px -16px color-mix(in srgb, var(--biolum) 45%, transparent); }
+
+/* ---------- Dive chart ---------- */
+.dive-section { padding: 110px 0 120px; background: linear-gradient(180deg, var(--midnight) 0%, #040a18 100%); }
+.dive-head { max-width: 640px; }
+.dive-title { margin: 0; font: 400 clamp(40px, 5vw, 68px)/1 var(--font-serif); text-wrap: balance; }
+.dive-title em { color: var(--biolum); }
+.dive-text { margin: 14px 0 0; color: var(--foam-dim); max-width: 56ch; }
+
+/* y(v) = top padding + v x plot height, where v is depth / 3,000 m */
+.dive-chart { --pt: 78px; --pb: 64px; --axis: 64px; position: relative; height: clamp(520px, 74vh, 760px); margin-top: 24px; }
+.dc-bands, .dc-whales { position: absolute; inset: 0 0 0 var(--axis); margin: 0; padding: 0; }
+.dc-bands span { position: absolute; left: 0; right: 0;
+  top: calc(var(--pt) + var(--top) * (100% - var(--pt) - var(--pb)));
+  height: calc((var(--bottom) - var(--top)) * (100% - var(--pt) - var(--pb)));
+  border-top: 1px dashed rgba(169, 198, 207, .18); }
+.dc-bands span[data-zone="sunlight"] { background: linear-gradient(180deg, color-mix(in srgb, var(--sun) 22%, transparent), color-mix(in srgb, var(--sun) 8%, transparent)); border-top: 1px solid color-mix(in srgb, var(--sun) 60%, transparent); }
+.dc-bands span[data-zone="twilight"] { background: linear-gradient(180deg, color-mix(in srgb, var(--lilac) 10%, transparent), color-mix(in srgb, var(--lilac) 4%, transparent)); }
+.dc-bands span[data-zone="midnight"] { background: linear-gradient(180deg, color-mix(in srgb, var(--biolum) 5%, transparent), transparent); }
+.dc-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; font-size: 13px; color: var(--foam-dim); }
+.dc-legend span { display: inline-flex; align-items: center; gap: 8px; --acc: var(--sun); }
+.dc-legend span[data-zone="twilight"] { --acc: var(--lilac); }
+.dc-legend span[data-zone="midnight"] { --acc: var(--biolum); }
+.dc-legend i { width: 12px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--acc) 35%, transparent); border: 1px solid var(--acc); }
+.dc-legend small { opacity: .7; font-size: 12px; }
+.dc-legend .dc-key { --acc: var(--foam); }
+.dc-legend .dc-key i { width: 4px; height: 16px; border: 0; border-radius: 2px; background: var(--foam); }
+.dc-axis { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--axis) - 10px); }
+.dc-axis span { position: absolute; right: 0; top: calc(var(--pt) + var(--at) * (100% - var(--pt) - var(--pb))); transform: translateY(-50%);
+  font-size: 11px; color: var(--foam-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.dc-whales { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); list-style: none; }
+.dc-whales li { position: relative; --acc: var(--sun); }
+.dc-whales li[data-zone="twilight"] { --acc: var(--lilac); }
+.dc-whales li[data-zone="midnight"] { --acc: var(--biolum); }
+.dc-whale { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dc-whale img { position: absolute; left: 50%; top: calc(var(--pt) - 52px); width: min(92%, 104px); height: auto; transform: translateX(-50%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); transition: transform .3s var(--ease-slow); }
+.dc-whale img.img-missing { visibility: hidden; }
+.dc-line { position: absolute; left: 50%; top: var(--pt); width: 2px; margin-left: -1px;
+  height: calc(var(--rec) * (100% - var(--pt) - var(--pb)));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 15%, transparent), color-mix(in srgb, var(--acc) 55%, transparent));
+  transform-origin: top; transform: scaleY(0); transition: transform 1.4s var(--ease-slow) calc(var(--i) * 70ms); }
+.dc-typ { position: absolute; left: -1px; top: 0; width: 4px; border-radius: 2px; height: calc(var(--typ) / var(--rec) * 100%); background: var(--acc); }
+.dc-line::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+  background: var(--acc); box-shadow: 0 0 14px var(--acc); }
+.dc-label { position: absolute; left: 0; right: 0; padding: 0 2px; text-align: center;
+  top: calc(var(--pt) + var(--rec) * (100% - var(--pt) - var(--pb)) + 12px);
+  font-size: 12px; line-height: 1.25; color: var(--foam-dim); opacity: 0; transition: opacity .5s calc(var(--i) * 70ms + .9s), color .2s; }
+.dc-label b { display: block; font: 700 17px/1.1 var(--font-display); letter-spacing: .02em; color: var(--acc); }
+.dive-chart.in .dc-line { transform: scaleY(1); }
+.dive-chart.in .dc-label { opacity: 1; }
+.dc-whale:hover .dc-label, .dc-whale:focus-visible .dc-label { color: var(--foam); }
+.dc-whale:hover img, .dc-whale:focus-visible img { transform: translateX(-50%) translateY(-4px) scale(1.06); }
+.dc-whale:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 8px; }
+
+/* Phones: one row per whale, the dive runs left to right */
+@media (max-width: 700px) {
+  .dive-chart { height: auto; }
+  .dc-bands, .dc-axis { display: none; }
+  .dc-whales { position: static; grid-template-columns: 1fr; gap: 16px; }
+  .dc-whale { position: static; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
+  .dc-whale img { display: none; }
+  .dc-label { position: static; order: -1; display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; text-align: left; opacity: 1; transition: color .2s; }
+  .dc-label b { display: inline; }
+  .dc-line { position: relative; left: auto; top: auto; margin-left: 0; width: calc(var(--rec) * 100%); min-width: 6px; height: 2px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 15%, transparent), color-mix(in srgb, var(--acc) 55%, transparent));
+    transform-origin: left; transform: scaleX(0); }
+  .dive-chart.in .dc-line { transform: scaleX(1); }
+  .dc-typ { top: -1px; left: 0; height: 4px; width: calc(var(--typ) / var(--rec) * 100%); }
+  .dc-line::after { left: auto; right: -5px; bottom: -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-line, .dive-chart .dc-line { transition: none; transform: none; }
+  .dc-label { transition: none; opacity: 1; }
+}
+
+/* ==========================================================================
+   Design pass 2 (2026-11-28): live sound picture, action receipts, chat that matches the site.
+   To go back: delete this block and copy backup/before-design-2/ over the files it holds.
+   ========================================================================== */
+
+/* ---------- Live sound picture (spectrogram) under the Listen button, js/sound.js ---------- */
+.spectro { position: relative; margin: -4px -22px 0; height: 0; overflow: hidden; transition: height .3s var(--ease-slow);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .5));
+  border-block: 1px solid color-mix(in srgb, var(--zone-accent, #4ff0ff) 22%, transparent); }
+.spectro.open { height: 76px; }
+.spectro canvas { position: absolute; left: 0; top: 0; width: 100%; height: 76px; display: block; }
+.spectro-key { position: absolute; left: 10px; top: 6px; bottom: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+.spectro-key i, .spectro-label { font: 600 9px/1 var(--font-text); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--foam-dim); opacity: .75; }
+.spectro-label { position: absolute; right: 10px; bottom: 6px; }
+.spectro-key, .spectro-label { z-index: 1; text-shadow: 0 0 4px rgba(0, 0, 0, .9); }
+@media (prefers-reduced-motion: reduce) { .spectro { transition: none; } }
+
+/* ---------- Action receipts in the chat, js/receipts.js ---------- */
+.receipt { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; max-width: 92%;
+  padding: 6px 13px 6px 9px; border-radius: 999px; cursor: pointer; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--coral) 45%, transparent); background: color-mix(in srgb, var(--coral) 10%, transparent);
+  color: var(--foam); font: 500 12.5px/1.3 var(--font-text); animation: receipt-in .35s var(--ease-slow); }
+.receipt svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--coral); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.receipt b { font-weight: 600; color: var(--coral); white-space: nowrap; }
+.receipt span { min-width: 0; opacity: .92; }
+.receipt:hover:not(:disabled), .receipt:focus-visible { background: color-mix(in srgb, var(--coral) 20%, transparent); }
+.receipt:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.receipt:disabled { cursor: default; }
+@keyframes receipt-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .receipt { animation: none; } }
+
+/* ---------- The chat panel in the site's own look ---------- */
+.chat { background:
+  radial-gradient(420px 220px at 100% 0%, rgba(122, 230, 212, .07), transparent 70%),
+  linear-gradient(180deg, #071a2e 0%, #050b19 100%); }
+.chat-modes button[aria-selected="true"] { background: var(--coral); color: #2a0d05; }
+
+/* Live AI: the runtime's chat, restyled to look like the scripted demo (bubbles, composer, coral send button) */
+#agent-app {
+  --ns-primary: var(--coral);
+  --ns-accent: var(--coral);
+  --ns-user-bg: var(--foam);
+  --ns-user-fg: var(--navy);
+  --ns-radius: 14px;
+  --ns-msgbg: rgba(255, 255, 255, .05);
+}
+#agent-app .ns-chat { border: 0; border-radius: 0; }
+#agent-app .ns-msgs { padding: 6px 2px 12px; gap: 12px; scrollbar-width: thin; }
+#agent-app .ns-msg { max-width: 92%; padding: 10px 14px; font-size: 14.5px; line-height: 1.5; }
+#agent-app .ns-msg.bot { border: 1px solid var(--glass-edge); border-bottom-left-radius: 4px; }
+#agent-app .ns-msg.user { border-bottom-right-radius: 4px; }
+#agent-app .ns-turn-status { font-size: 13px; color: var(--foam-dim); }
+#agent-app .ns-inputbar { flex-wrap: nowrap; gap: 6px; margin-top: 4px; padding: 6px; border: 1px solid var(--glass-edge); border-radius: 14px; background: rgba(255, 255, 255, .05); }
+#agent-app .ns-inputbar[data-turn-active="true"] { border-color: color-mix(in srgb, var(--coral) 50%, var(--glass-edge)); }
+#agent-app .ns-inputbar input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 0; background: transparent; font-size: 14px; outline: none; box-shadow: none !important; }
+#agent-app .ns-inputbar button { border-radius: 10px; padding: 8px 14px; font-size: 13.5px; }
+#agent-app .ns-send { background: var(--coral); color: #2a0d05; }
+#agent-app #ns-newchat { padding: 8px 10px; font-size: 12px; font-weight: 500; color: var(--foam-dim) !important; border-color: var(--glass-edge) !important; }
+#agent-app #ns-newchat:hover { color: var(--foam) !important; }
+#agent-app .ns-action-status { padding: 4px 2px 8px !important; color: var(--foam-dim); }
+#agent-app .ns-action-status summary { cursor: pointer; letter-spacing: .04em; }
+#agent-app .ns-settings { border-top-color: var(--glass-edge); }
+#agent-app .ns-settings summary { padding: 8px 2px; color: var(--foam-dim); }
+#agent-app .ns-settings-body button:not(.ghost) { color: #2a0d05; }
+#agent-app .ns-key-providers a { background: transparent; }
+
+/* ==========================================================================
+   Design pass 3 (2026-11-28): the Guide panel as a floating glass card, sized to the window.
+   To go back: delete this block, or copy backup/before-design-3/css/style.css over this file.
+   ========================================================================== */
+:root { --chat-width: clamp(360px, 30vw, 460px); --chat-inset: 12px; }
+
+@media (min-width: 641px) {
+  /* A card that floats beside the page, like the species cards, instead of a slab glued to the edge */
+  .chat {
+    top: var(--chat-inset); right: var(--chat-inset); bottom: var(--chat-inset);
+    padding: 16px 18px 14px; border-radius: 22px; overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--glow) 16%, var(--glass-edge));
+    box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .05);
+    opacity: 0; transform: translateX(calc(100% + 2 * var(--chat-inset)));
+    transition: transform .5s var(--ease-slow), opacity .35s;
+  }
+  .chat[data-open="true"] { opacity: 1; transform: none; }
+  /* The page never gets a padding of its own: that showed the black body behind it as a strip beside the card */
+  body.chat-open .ocean { padding-right: 0; }
+}
+@media (min-width: 1101px) {
+  /* Wide windows: the content boxes move left of the card, while every section's background still runs to the
+     right edge, under the card. Each box is centred in the space that is left. */
+  body.chat-open { --chat-space: calc(var(--chat-width) + 2 * var(--chat-inset)); }
+  body.chat-open .site-header { padding-right: calc(var(--chat-space) + var(--gutter-right)); }
+  body.chat-open :is(.inner, .filters-inner) { --cw: 1160px; }
+  body.chat-open .map-section .inner { --cw: 1400px; }
+  body.chat-open .hero-inner { --cw: 1240px; }
+  body.chat-open :is(.inner, .hero-inner, .filters-inner) {
+    --side: max(0px, calc((100% - var(--chat-space) - var(--cw)) / 2));
+    margin-left: var(--side); margin-right: calc(var(--chat-space) + var(--side));
+  }
+  body.chat-open .zone-threshold { padding-right: calc(var(--chat-space) + var(--gutter-right)); }
+}
+/* The depth gauge on the left is still showing at the dive chart, so keep the chart clear of it, as the zones do */
+@media (min-width: 901px) { .dive-section .inner { padding-left: max(112px, var(--gutter)); } }
+@media (min-width: 641px) and (max-width: 1100px) {
+  /* narrower windows: the card floats over the page instead of pushing it */
+  body.chat-open .site-header { padding-right: var(--gutter-right); }
+}
+
+/* Header: one tidy line above the title */
+.chat-head { align-items: center; padding-bottom: 10px; }
+.chat-head > div:first-child { min-width: 0; }
+.chat-eyebrow { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-title { font-size: 31px; }
+
+/* The network drawing gives way to the conversation on shorter screens */
+.agent-net { margin-bottom: 10px; }
+@media (max-height: 860px) { .agent-net .net-svg { height: 142px; width: auto; max-width: 100%; margin: 0 auto; } }
+
+/* Suggested questions in one row that scrolls sideways, so they never eat the conversation */
+.suggestions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.suggestions::-webkit-scrollbar { display: none; }
+.suggestions button { flex: none; white-space: nowrap; }
+
+/* The "needs a key" note as a quiet hint, not a paragraph */
+.chat-status { padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); font-size: 11.5px; line-height: 1.4; }
+
+/* Messages fade out at the top instead of being cut off */
+.messages, #agent-app .ns-msgs {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px);
+  padding-top: 16px;
+}
+
+/* The header button shows when the Guide is open */
+.chat-toggle[aria-expanded="true"] { background: var(--coral); color: #2a0d05; }
+.chat-toggle[aria-expanded="true"] .pulse { background: #2a0d05; animation: none; }
+
+/* Phones: a bottom sheet with a smaller drawing */
+@media (max-width: 640px) {
+  .chat { box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .7); border-top-color: color-mix(in srgb, var(--glow) 18%, var(--glass-edge)); }
+  .agent-net .net-svg { height: 136px; width: auto; max-width: 100%; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .chat { transition: opacity .2s; } }

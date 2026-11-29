@@ -188,9 +188,20 @@
   const GBIF = 'https://api.gbif.org/v1';
   const GBIF_FROM = 2015;
   const taxonKeys = {};
+  // The backend (backend/gbif.py) keeps GBIF answers for a day. Without it (a plain static server or a
+  // double-clicked file) the map asks GBIF directly, as before.
+  let viaBackend = location.protocol.startsWith('http');
 
-  async function gbifJSON(url) {
-    const res = await fetch(url);
+  async function gbifJSON(path) {
+    if (viaBackend) {
+      try {
+        const res = await fetch(`/api/gbif/${path}`);
+        if (res.ok) return res.json();
+        if (res.status !== 404) throw new Error(`GBIF answered ${res.status}`);
+      } catch (e) { if (!(e instanceof TypeError)) throw e; }
+      viaBackend = false;   // no backend here: use GBIF directly from now on
+    }
+    const res = await fetch(`${GBIF}/${path}`);
     if (!res.ok) throw new Error(`GBIF answered ${res.status}`);
     return res.json();
   }
@@ -199,7 +210,7 @@
     const s = speciesById[speciesId];
     if (state.speciesId !== speciesId) show({ speciesId, month: state.month, ethicsOnly: state.ethicsOnly });
     if (!taxonKeys[speciesId]) {
-      const m = await gbifJSON(`${GBIF}/species/match?name=${encodeURIComponent(s.scientificName)}&rank=SPECIES&strict=true`);
+      const m = await gbifJSON(`species/match?name=${encodeURIComponent(s.scientificName)}&rank=SPECIES&strict=true`);
       if (!m.usageKey) throw new Error(`GBIF does not know ${s.scientificName}`);
       taxonKeys[speciesId] = m.usageKey;
     }
@@ -208,7 +219,7 @@
       taxonKey, hasCoordinate: 'true', hasGeospatialIssue: 'false', occurrenceStatus: 'PRESENT',
       year: `${GBIF_FROM},${new Date().getFullYear()}`, limit: String(Math.min(limit, 300)),
     });
-    const data = await gbifJSON(`${GBIF}/occurrence/search?${q}`);
+    const data = await gbifJSON(`occurrence/search?${q}`);
     const points = data.results.filter((o) => Number.isFinite(o.decimalLatitude) && Number.isFinite(o.decimalLongitude));
 
     clearSightings();

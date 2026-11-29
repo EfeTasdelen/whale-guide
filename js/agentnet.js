@@ -49,7 +49,7 @@
   // The two sites: this one on the left, the other origin on the right
   el('rect', { x: 2, y: 2, width: BOUNDARY_X - 8, height: 164, rx: 12, class: 'net-site' }, svg);
   el('rect', { x: BOUNDARY_X + 4, y: 2, width: 354 - BOUNDARY_X, height: 164, rx: 12, class: 'net-site net-site-ext' }, svg);
-  el('text', { x: 14, y: 18, class: 'net-site-label' }, svg).textContent = 'WHALE GUIDE';
+  el('text', { x: 14, y: 18, class: 'net-site-label' }, svg).textContent = 'DEEPWATCH';
   el('text', { x: BOUNDARY_X + 14, y: 18, class: 'net-site-label' }, svg).textContent = 'OCEAN';
   el('text', { x: BOUNDARY_X + 14, y: 29, class: 'net-site-label' }, svg).textContent = 'CONDITIONS';
 

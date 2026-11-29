@@ -21,7 +21,7 @@
         type: 'object', additionalProperties: false,
         properties: {
           teeth: { type: 'string', enum: ['', 'baleen', 'toothed'], description: 'Empty means all' },
-          status: { type: 'array', items: { type: 'string', enum: ['EN', 'VU', 'LC', 'DD'] }, description: 'IUCN codes' },
+          status: { type: 'array', items: { type: 'string', enum: ['CR', 'EN', 'VU', 'LC', 'DD'] }, description: 'IUCN codes' },
           month: { type: ['integer', 'null'], minimum: 1, maximum: 12, description: '1 = January' },
         },
       },
@@ -33,7 +33,7 @@
     },
     {
       name: 'goToSpecies',
-      purpose: 'Scrolls to a species card, highlights it and sends that whale swimming across the screen.',
+      purpose: 'Scrolls to a species card and highlights it.',
       effect: 'ui',
       inputSchema: {
         type: 'object', additionalProperties: false, required: ['speciesId'],
@@ -48,7 +48,6 @@
         card.focus({ preventScroll: true });
         setTimeout(() => card.classList.remove('highlight'), 6000);
         const s = window.Page.speciesById[speciesId];
-        window.Scene?.swim(s.image);
         return { species: s.id, name: s.name, depthZone: s.depthZone };
       },
     },
