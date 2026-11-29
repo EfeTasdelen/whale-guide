@@ -584,6 +584,32 @@
           }
         ]
       }
+    },
+    {
+      "id": "cape-cod",
+      "name": "Cape Cod Bay",
+      "country": "Massachusetts (USA)",
+      "location": {
+        "lat": 41.85,
+        "lng": -70.3
+      },
+      "oceanConditionsRegion": null,
+      "ethics": {
+        "rating": "good",
+        "reason": "US law forbids boats, kayaks, jet skis and drones from coming within 500 yards of a right whale, and ships must slow to 10 knots in the bay from January to mid-May.",
+        "tip": "Expect distant views: no tour may approach a right whale. Pick an operator that slows down in right whale zones.",
+        "checked": "2026-11",
+        "sources": [
+          {
+            "label": "NOAA Fisheries: North Atlantic right whale (500-yard rule)",
+            "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
+          },
+          {
+            "label": "NOAA Fisheries: reducing vessel strikes (Cape Cod Bay speed zone)",
+            "url": "https://www.fisheries.noaa.gov/national/endangered-species-conservation/reducing-vessel-strikes-north-atlantic-right-whales"
+          }
+        ]
+      }
     }
   ],
   "species": [
@@ -661,7 +687,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Cornell-NY-LongIsland-20090123-000000-LPfilter20-amplified-x8speed-blue-clip.mp3",
+        "url": "audio/blue.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Cornell-NY-LongIsland-20090123-000000-LPfilter20-amplified-x8speed-blue-clip.mp3",
         "label": "Song",
         "note": "Sped up 8 times: the real call is too low for human ears.",
         "credit": "NOAA NEFSC Passive Acoustics, recording by Cornell University",
@@ -740,7 +767,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Meno-song-NOAA-PAGroup-13-humpback-clip.mp3",
+        "url": "audio/humpback.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Meno-song-NOAA-PAGroup-13-humpback-clip.mp3",
         "label": "Song",
         "note": "Real speed. Males sing these songs for hours.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -769,7 +797,7 @@
         "recordMeters": 1087
       },
       "depthZone": "sunlight",
-      "summary": "Actually the largest member of the dolphin family. Lives in tight family pods led by the mothers.",
+      "summary": "The top predator of the ocean. Lives in tight family pods led by the mothers.",
       "funFact": "Each pod communicates in its own dialect.",
       "sightings": [
         {
@@ -816,7 +844,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Oror-Multisound-AWI-Van-Opzeeland-01-killer-clip.mp3",
+        "url": "audio/orca.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Oror-Multisound-AWI-Van-Opzeeland-01-killer-clip.mp3",
         "label": "Clicks and whistles",
         "note": "Real speed.",
         "credit": "NOAA NEFSC Passive Acoustics, recording by I. Van Opzeeland (AWI)",
@@ -910,7 +939,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Phma-clicks-NOAA-PAGroup-01-sperm-clip.mp3",
+        "url": "audio/sperm.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Phma-clicks-NOAA-PAGroup-01-sperm-clip.mp3",
         "label": "Echolocation clicks",
         "note": "Real speed. The loudest sound made by any animal.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -980,7 +1010,15 @@
           "name": "Oregon Coast summer resident gray whales",
           "url": "https://visittheoregoncoast.com/travel-guides/summer-resident-whale-watching/"
         }
-      ]
+      ],
+      "sound": {
+        "url": "audio/gray.mp3",
+        "original": "https://apps-afsc.fisheries.noaa.gov/Audio/Alaska-Marine-Mammal-Acoustic-Studies/assets/gray-whale-pops.mp3",
+        "label": "Pops",
+        "note": "Short knocking pulses, one of the gray whale's most common calls.",
+        "credit": "NOAA Alaska Fisheries Science Center, Marine Mammal Laboratory",
+        "source": "https://apps-afsc.fisheries.noaa.gov/Audio/Alaska-Marine-Mammal-Acoustic-Studies/index.html"
+      }
     },
     {
       "id": "minke",
@@ -1041,7 +1079,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Baac-pulsetrains-NOAA-PAGroup-25-minke-clip.mp3",
+        "url": "audio/minke.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Baac-pulsetrains-NOAA-PAGroup-25-minke-clip.mp3",
         "label": "Pulse trains",
         "note": "Real speed.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -1115,7 +1154,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Baph-song-NOAA-PAGroup-05-x5speed-fin-clip.mp3",
+        "url": "audio/fin.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Baph-song-NOAA-PAGroup-05-x5speed-fin-clip.mp3",
         "label": "Song",
         "note": "Sped up 5 times: the real pulses are too low to hear.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -1178,7 +1218,15 @@
           "name": "Heide-Jørgensen et al. 2003, Disko Bay tag (416 m)",
           "url": "https://polaris.nipr.ac.jp/~penguin/penguiness/baleen/balaenidae/bowhead.html"
         }
-      ]
+      ],
+      "sound": {
+        "url": "audio/bowhead.mp3",
+        "original": "https://apps-afsc.fisheries.noaa.gov/Audio/Alaska-Marine-Mammal-Acoustic-Studies/assets/bowhead-song.mp3",
+        "label": "Song",
+        "note": "Bowheads sing many different songs under the Arctic ice.",
+        "credit": "NOAA Alaska Fisheries Science Center, Marine Mammal Laboratory",
+        "source": "https://apps-afsc.fisheries.noaa.gov/Audio/Alaska-Marine-Mammal-Acoustic-Studies/index.html"
+      }
     },
     {
       "id": "beluga",
@@ -1248,7 +1296,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Dele-multisound-NOAA-Castellote-01-beluga-clip.mp3",
+        "url": "audio/beluga.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Dele-multisound-NOAA-Castellote-01-beluga-clip.mp3",
         "label": "Whistles and calls",
         "note": "Real speed. This is why sailors called it the sea canary.",
         "credit": "NOAA, recording by M. Castellote",
@@ -1331,7 +1380,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Zica-clicks-NOAA-PAGroup-01-0.3x-HPF12kHz-cuviers-clip.mp3",
+        "url": "audio/cuvier.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Zica-clicks-NOAA-PAGroup-01-0.3x-HPF12kHz-cuviers-clip.mp3",
         "label": "Echolocation clicks",
         "note": "Slowed down to 0.3 times: the real clicks are too high to hear.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -1414,7 +1464,8 @@
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Glsp-Multisound-NOAA-PAGroup-01-pilot-whale-clip.mp3",
+        "url": "audio/pilot.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Glsp-Multisound-NOAA-PAGroup-01-pilot-whale-clip.mp3",
         "label": "Clicks and whistles",
         "note": "Real speed.",
         "credit": "NOAA NEFSC Passive Acoustics",
@@ -1422,93 +1473,61 @@
       }
     },
     {
-      "id": "risso",
-      "name": "Risso's dolphin",
-      "scientificName": "Grampus griseus",
+      "id": "right",
+      "name": "North Atlantic right whale",
+      "scientificName": "Eubalaena glacialis",
       "length": {
-        "min": 2.6,
-        "max": 4,
+        "min": 13,
+        "max": 16,
         "unit": "m"
       },
       "weight": {
-        "min": 0.3,
-        "max": 0.5,
+        "min": 40,
+        "max": 64,
         "unit": "t"
       },
-      "teeth": "toothed",
-      "diet": "Mostly squid, plus octopus, cuttlefish and small fish. Feeds mainly at night.",
-      "status": "LC",
+      "teeth": "baleen",
+      "diet": "Copepods, tiny crustaceans it strains from the water through its baleen.",
+      "status": "CR",
       "dive": {
         "typicalMeters": 100,
-        "recordMeters": 528
+        "recordMeters": 200
       },
-      "depthZone": "twilight",
-      "summary": "A big grey dolphin with a blunt head and no beak. Adults turn almost white with the scars left by squid and other dolphins.",
-      "funFact": "Its scars never fade, so researchers tell individuals apart by their scratch patterns.",
+      "depthZone": "sunlight",
+      "summary": "One of the rarest whales on Earth: only about 380 are left. Rough white patches on its head, called callosities, make every face different.",
+      "funFact": "Scientists call it the \"urban whale\": it lives along one of the busiest coasts in the world, from Florida to Canada.",
       "sightings": [
         {
-          "region": "azores",
+          "region": "cape-cod",
           "months": [
             1,
             2,
             3,
             4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12
-          ]
-        },
-        {
-          "region": "monterey",
-          "months": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12
-          ]
-        },
-        {
-          "region": "ligurian",
-          "months": [
-            6,
-            7,
-            8,
-            9
+            5
           ]
         }
       ],
-      "image": "https://d8j0ntlcm91z4.cloudfront.net/user_3LgzkvR88IcirESPCrVny2RQ7gd/hf_20261118_173724_d88e16bd-2ba6-4789-9814-a7a837ee48a3.png",
+      "image": "img/right-whale.webp",
       "sources": [
         {
           "name": "NOAA Fisheries species page",
-          "url": "https://www.fisheries.noaa.gov/species/rissos-dolphin"
+          "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
         },
         {
-          "name": "IUCN Red List",
-          "url": "https://www.iucnredlist.org/"
+          "name": "IUCN Red List: uplisted to Critically Endangered (2020)",
+          "url": "https://www.fisheries.noaa.gov/feature-story/international-union-conservation-nature-updates-classification-north-atlantic-right"
         },
         {
-          "name": "Rone et al. 2022, Southern California tag study",
-          "url": "https://www.frontiersin.org/articles/10.3389/fmars.2022.873548"
+          "name": "Baumgartner & Mate 2005, dives to 200 m in Grand Manan Basin",
+          "url": "https://www.whoi.edu/cms/files/cjfas62_527_59384.pdf"
         }
       ],
       "sound": {
-        "url": "https://www.fisheries.noaa.gov/s3/2023-04/Grgr-clicks-NOAA-PAGroup-08-rissos-dolphin-clip.mp3",
-        "label": "Echolocation clicks",
-        "note": "Real speed.",
+        "url": "audio/right.mp3",
+        "original": "https://www.fisheries.noaa.gov/s3/2023-04/Eugl-upcall-NOAA-PAGroup-01-right-clip-1.mp3",
+        "label": "Up-calls",
+        "note": "Real speed. A rising \"whoop\" right whales use to keep in touch. Listening buoys pick it up to warn ships.",
         "credit": "NOAA NEFSC Passive Acoustics",
         "source": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals"
       }
