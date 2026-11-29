@@ -1,5 +1,9 @@
-# Whale Guide has no Python package dependencies.
-# Python (3.8 or newer) is only used for two optional things, both with the standard library:
-#   - start.bat runs:  python -m http.server 5500
-#   - tools/copy_data.py copies data/whales.json into js/data.js
-# So "pip install -r requirements.txt" installs nothing, and that is expected.
+# Python packages for the backend (backend/). Install once from the project folder:
+#   python -m venv .venv
+#   .venv\Scripts\python -m pip install -r requirements.txt
+# The site itself still runs without them (tools/serve.py uses only the standard library).
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+python-dotenv==1.2.4
+pytest==9.2.0
