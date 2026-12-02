@@ -86,7 +86,7 @@
     D.regions.forEach((r) => {
       if (!speciesAt[r.id]) return;
       const m = L.marker([r.location.lat, r.location.lng], {
-        icon: L.divIcon({ className: '', html: `<span class="marker-dot" data-region="${r.id}" data-zone="${deepestZone(speciesAt[r.id].map((x) => x.species))}"></span>`, iconSize: [14, 14] }),
+        icon: L.divIcon({ className: '', html: `<span class="marker-dot" data-region="${r.id}"></span>`, iconSize: [14, 14] }),
         title: r.name, keyboard: true,
       }).addTo(map).bindPopup(popupHTML(r));
       m.on('click', () => markInList(r.id));
@@ -102,13 +102,8 @@
     show({});
   }
 
-  /* Dots and ranges take the colour of the depth zone, as the species cards do */
-  const ZONE_ORDER = ['sunlight', 'twilight', 'midnight'];
-  // on the navy map yellow turns muddy, so the sunlight zone is shown in sea-foam white here
-  const ZONE_COLOR = { sunlight: '#eaf7ff', twilight: '#c3a6ff', midnight: '#4ff0ff' };
-  function deepestZone(ids) {
-    return ids.map((id) => speciesById[id].depthZone).sort((a, b) => ZONE_ORDER.indexOf(b) - ZONE_ORDER.indexOf(a))[0] || 'sunlight';
-  }
+  /* All dots share one colour (2026-12-02): the depth-zone colours and their Sunlight / Twilight / Midnight key
+     were removed, because next to the ethics badges they read as a second, unclear colour code. */
 
   function markInList(regionId) {
     document.querySelectorAll('#region-ul button').forEach((b) => b.classList.toggle('selected', b.dataset.region === regionId));
@@ -132,8 +127,6 @@
     const filtered = speciesId || regionId || month || ethicsOnly;
 
     document.querySelectorAll('.marker-dot').forEach((el) => {
-      // with one whale picked, every dot takes that whale's zone colour; otherwise the deepest whale seen there
-      el.dataset.zone = speciesId ? speciesById[speciesId].depthZone : deepestZone(speciesAt[el.dataset.region].map((x) => x.species));
       el.classList.toggle('dim', !ids.has(el.dataset.region));
       el.classList.toggle('highlight', Boolean(filtered) && ids.has(el.dataset.region));
     });
@@ -170,9 +163,9 @@
     const legend = document.getElementById('map-legend');
     const r = speciesId && RANGES[speciesId];
     // The shaded range was dropped (Sari, 2026-11-18): the map shows only the watching spots; the range stays as a sentence
-    legend.innerHTML = r
-      ? `<strong>${speciesById[speciesId].name}</strong><p>${r.note}</p>${sightingsLegend(speciesId)}`
-      : `<span class="lg-zones" title="Each spot takes the colour of the deepest whale you can meet there">${ZONE_ORDER.map((z) => `<span style="--lg:${ZONE_COLOR[z]}"><i class="lg-dot"></i>${z[0].toUpperCase() + z.slice(1)}</span>`).join('')}</span>`;
+    // the box shows only with a whale picked: its range in words and its real sightings
+    legend.innerHTML = r ? `<strong>${speciesById[speciesId].name}</strong><p>${r.note}</p>${sightingsLegend(speciesId)}` : '';
+    legend.hidden = !r;
   }
 
   function sightingsLegend(speciesId) {

@@ -1144,3 +1144,6 @@ body > dialog button { margin-right: 8px; }
   .agent-net .net-svg { height: 136px; width: auto; max-width: 100%; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .chat { transition: opacity .2s; } }
+
+/* Map key box hides when no whale is picked (js/map.js drawRange), 2026-12-02 */
+.map-legend[hidden] { display: none; }
