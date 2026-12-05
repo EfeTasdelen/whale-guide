@@ -445,7 +445,7 @@ class AgentifiedSiteTest {
     // The page no longer says that nothing is sent.
     const flat = page.replace(/\s+/g, " ");
     assert.ok(!flat.includes("reserved, charged or sent"));
-    assert.ok(flat.includes("it sends your messages, and the page data it reads, to the LLM provider you choose."));
+    assert.ok(flat.includes("it sends your messages, and the page data it reads, to our LLM provider through Flukeline's server."));
     assert.ok(page.includes("<script type=\"module\" src=\"site.js\"></script>"));
   }
 

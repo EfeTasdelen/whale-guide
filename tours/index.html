@@ -30,7 +30,7 @@
           Every tour carries an ethics badge, so you can pick the boat that gives the whales the most room.</p>
         <p id="demo-note" class="note">Demo site for the Open Agentic Web Challenge: the operators, tours and prices are made up,
           and reservations are kept in this page until you refresh it. Nothing is reserved or charged. If you use the assistant, it sends your messages, and the page data it
-          reads, to the LLM provider you choose.</p>
+          reads, to our LLM provider through Flukeline's server.</p>
       </section>
 
       <section id="trips" aria-labelledby="trips-heading">
@@ -144,13 +144,15 @@
         <h2 id="assistant-heading">Ask Flukeline</h2>
         <p>Ask about our tours, ethics badges, times and prices, or let the assistant fill your basket, reserve tours and
           cancel a reservation for you.</p>
-        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p class="assistant-note">No key needed: Flukeline's server runs the assistant. Your messages and this page's data go to our AI provider (Groq) through that server. You confirm anything that cannot be undone before it happens.</p>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
-            <details class="assistant-settings">
+            <!-- Visitors never need a key: Flukeline's own server pays for the model (tours/backend).
+                 The runtime still needs this slot, so it stays in the page, hidden. -->
+            <details class="assistant-settings" hidden>
               <summary>⚙ AI model settings</summary>
               <div data-ns-slot="settings"></div>
             </details>

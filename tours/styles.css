@@ -877,3 +877,6 @@ body > dialog:not(.assistant-review) {
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* The key settings stay hidden: Flukeline's server pays for the model. */
+.assistant-settings[hidden] { display: none !important; }

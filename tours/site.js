@@ -60,12 +60,14 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       // The chat grows with the page, so the page scrolls to show new messages.
       ChatFollow.start(document.querySelector("#agent-app"));
-      // Without a key the chat cannot answer yet. This is the same test as the
-      // runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
-        && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      // Flukeline's server pays for the model (llm_router.publisher_funded), so visitors
+      // never add a key. Without that server, the page itself still works.
+      const engine = booted.engine;
+      const hasKey = Boolean(engine.byokKey) && engine.byokKey !== "demo";
+      const siteFunded = engine.top?.manifest?.llm_router?.publisher_funded === true;
+      const needsKey = !engine.mockLLM && !hasKey && !siteFunded;
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
+        ? "The assistant is offline right now (start Flukeline with start-tours.bat and a key in tours/backend/.env). You can still use the page directly."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();

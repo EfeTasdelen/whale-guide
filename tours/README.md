@@ -15,15 +15,30 @@ of Deepwatch's own `runtime/`.
 
 ## Run it
 
-From the repository root, in two terminals (or double-click `start.bat` and `start-tours.bat`):
+Flukeline is a separate company from Deepwatch, so it has **its own server and its own AI key**
+(`tours/backend/`, FastAPI, adapted from Deepwatch's LLM proxy). Visitors never add a key: the
+settings panel is hidden and the server pays for the model.
+
+Once (shared Python environment with Deepwatch):
 
 ```shell
-python tools/serve.py 5520          # Deepwatch  -> http://localhost:5520
-python tools/serve.py 5530 tours    # Flukeline  -> http://127.0.0.1:5530
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy tours\backend\.env.example tours\backend\.env      # then put a free Groq key after GROQ_API_KEY=
 ```
 
+Then double-click `start.bat` (Deepwatch, http://localhost:5520) and `start-tours.bat`
+(Flukeline, http://127.0.0.1:5530). `tours/backend/.env` is never committed.
+
+Without `.venv` or a key, the site still runs (start-tours.bat falls back to
+`python tools/serve.py 5530 tours`), but its own chat cannot answer.
+
+When Deepwatch's guide asks Flukeline, Flukeline's agent runs in the visitor's browser on
+Deepwatch's model (the calling site pays, as the challenge's runtime does it). Flukeline's
+key pays for chats on Flukeline's own page.
+
 The two sites use different host names (`localhost` and `127.0.0.1`) on purpose: on one
-host name the runtime's saved AI key would be shared between them.
+host name the runtime's saved settings would be shared between them.
 
 ## Ethics badges
 
@@ -69,6 +84,7 @@ Online booking opens 300 days ahead, so next summer's Cape Cod tours can be trie
 
 ```shell
 node --test "tours/tests/*.test.mjs"
+.venv\Scripts\python -m pytest tours/backend -q      # run apart from Deepwatch's backend tests
 ```
 
 31 tests: the network and its actions with the real runtime and a scripted model
