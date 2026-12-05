@@ -26,7 +26,8 @@ to load. `tools/serve.py` also sends the CORS headers that let other agent sites
 You need a modern browser (Chrome, Edge, Firefox, Safari) and an internet connection for the map imagery, the fonts,
 the whale images, GBIF sightings and the AI model. The libraries are stored in `vendor/`, so nothing is downloaded at
 build time: GSAP + ScrollTrigger 3.12.5 (animations) and Leaflet 1.9.4 (map). The second site, Flukeline Whale Tours
-(tour booking), is in `tours/` and runs on <http://127.0.0.1:5530>: see [tours/README.md](tours/README.md).
+(tour booking), lives in its own repository,
+[EfeTasdelen/flukeline-whale-tours](https://github.com/EfeTasdelen/flukeline-whale-tours), and runs on <http://127.0.0.1:5530>.
 
 ## The backend (backend/, optional)
 
@@ -88,7 +89,7 @@ When hosted, serve `agent-manifest.json`, `deepwatch.network.json`, `links.json`
 ## Things to try
 
 - In the chat: "Show me the blue whale", "When can I see humpbacks?", "What can I see in August?", "beluga".
-- With Flukeline running (`start-tours.bat`): "Find me an ethical humpback tour at Cape Cod Bay on 10 July 2027 for
+- With Flukeline running (its own `start.bat`): "Find me an ethical humpback tour at Cape Cod Bay on 10 July 2027 for
   2 adults", then "Book the 9 am one". A consent card appears before each contact, and the booking opens Flukeline's
   own window for your details.
 - In the browser console (F12), call the site actions directly:
@@ -158,5 +159,5 @@ To rebuild the range shapes on the map (Node.js): `npm install`, then `npm run r
 ## Known gaps
 
 - Eleven whale images still load from an external server; they should be copied into the project before launch.
-- The second site, Flukeline Whale Tours (`tours/`), is a first trial with sample tours. The third site (sighting
+- The second site, Flukeline Whale Tours (own repository), is a first trial with sample tours. The third site (sighting
   reports) is not built yet. The scripted demo chat (no key) still shows the old Ocean Conditions example.

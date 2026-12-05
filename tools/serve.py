@@ -6,10 +6,7 @@ the agent runtime. This server sets the types itself, sends no-cache headers, an
 `Access-Control-Allow-Origin: *` to the public agent files, so other agent sites can read
 them, as the challenge asks.
 
-Usage: python tools/serve.py [port] [folder]   (default 5520 and this repository)
-
-The tour booking site, Flukeline, lives in tours/ and runs beside Deepwatch:
-    python tools/serve.py 5530 tours     then open http://127.0.0.1:5530
+Usage: python tools/serve.py [port]   (default 5520)
 """
 import http.server
 import os
@@ -22,8 +19,6 @@ PUBLIC_AGENT_FILES = {
     "/agent-mcp.json",
     "/.well-known/nsdeploy.json",
     "/.well-known/nsdeploy-agent.json",
-    # Flukeline, the tour booking site in tours/.
-    "/flukeline_tours.network.json",
 }
 
 
@@ -73,19 +68,15 @@ class Server(http.server.ThreadingHTTPServer):
 
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5520
-    folder = sys.argv[2] if len(sys.argv) > 2 else "."
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", folder))
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     try:
         server = Server(("127.0.0.1", port), Handler)
     except OSError:
-        print(f"Port {port} is already in use, probably by an older server window.")
+        print(f"Port {port} is already in use, probably by an older Deepwatch window.")
         print("Close every other black server window, then double-click start.bat again.")
         input("Press Enter to close this window.")
         return
-    if folder == ".":
-        print(f"Deepwatch (agent server) is running at http://localhost:{port}  (close this window to stop)")
-    else:
-        print(f"{folder} is running at http://127.0.0.1:{port}  (close this window to stop)")
+    print(f"Deepwatch (agent server) is running at http://localhost:{port}  (close this window to stop)")
     server.serve_forever()
 
 
