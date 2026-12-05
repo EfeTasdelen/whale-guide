@@ -14,6 +14,8 @@ const AGENT_IDS = {
   species_expert: "species-expert",
   trip_planner: "trip-planner",
   conservation_expert: "conservation-expert",
+  // Flukeline's front agent, run here after the visitor allows the contact.
+  flukeline_assistant: "tour-agent",
 };
 
 export class AssistantMount {
@@ -111,9 +113,14 @@ export class AssistantMount {
     const agentOfSpan = new Map();
     trace.addEventListener("event", (e) => {
       const ev = e.detail;
+      if (ev.kind === "consent" && ev.decision === "declined") {
+        net.consent("denied");
+        return;
+      }
       if (ev.kind === "agent" && ev.phase === "start") {
         const id = AGENT_IDS[ev.agent];
         if (!id) return;
+        if (id === "tour-agent") net.consent("allowed");
         agentOfSpan.set(ev.id, id);
         const caller = agentOfSpan.get(AssistantMount.parentAgentSpan(trace, ev.parent));
         if (caller && caller !== id) net.pass(caller, id);

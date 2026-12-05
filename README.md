@@ -25,8 +25,8 @@ to load. `tools/serve.py` also sends the CORS headers that let other agent sites
 
 You need a modern browser (Chrome, Edge, Firefox, Safari) and an internet connection for the map imagery, the fonts,
 the whale images, GBIF sightings and the AI model. The libraries are stored in `vendor/`, so nothing is downloaded at
-build time: GSAP + ScrollTrigger 3.12.5 (animations) and Leaflet 1.9.4 (map). The second site, Ocean Conditions,
-will use port 5501.
+build time: GSAP + ScrollTrigger 3.12.5 (animations) and Leaflet 1.9.4 (map). The second site, Flukeline Whale Tours
+(tour booking), is in `tours/` and runs on <http://127.0.0.1:5530>: see [tours/README.md](tours/README.md).
 
 ## The backend (backend/, optional)
 
@@ -51,7 +51,7 @@ Tests (no key or internet needed): `.venv\Scripts\python -m pytest backend -q`
 - **Where and when?**: 26 whale-watching spots on a map. Pick a whale or a month; load real sightings from GBIF.
 - **Ocean giants, still fragile**: how many species are threatened and why.
 - **Ask the Guide**: the chat panel, with a live drawing of the four agents (Guide, Species Expert, Trip Planner,
-  Conservation Expert) and the consent step before talking to the second site (Ocean Conditions).
+  Conservation Expert) and the consent step before talking to the second site (Flukeline Whale Tours).
 
 ## The agent network
 
@@ -87,8 +87,10 @@ When hosted, serve `agent-manifest.json`, `deepwatch.network.json`, `links.json`
 
 ## Things to try
 
-- In the chat: "Show me the blue whale", "When can I see humpbacks?" (the consent dialog appears: try Deny and Allow),
-  "What can I see in August?", "beluga".
+- In the chat: "Show me the blue whale", "When can I see humpbacks?", "What can I see in August?", "beluga".
+- With Flukeline running (`start-tours.bat`): "Find me an ethical humpback tour at Cape Cod Bay on 10 July 2027 for
+  2 adults", then "Book the 9 am one". A consent card appears before each contact, and the booking opens Flukeline's
+  own window for your details.
 - In the browser console (F12), call the site actions directly:
   `filterSpecies({ status: ['EN'] })`, `showOnMap({ month: 1 })`, `goToSpecies({ speciesId: 'cuvier' })`,
   `playSound({ speciesId: 'humpback' })`, and a rejected input: `goToSpecies({ speciesId: 'narwhal' })`.
@@ -156,4 +158,5 @@ To rebuild the range shapes on the map (Node.js): `npm install`, then `npm run r
 ## Known gaps
 
 - Eleven whale images still load from an external server; they should be copied into the project before launch.
-- The second site, Ocean Conditions, is not built yet.
+- The second site, Flukeline Whale Tours (`tours/`), is a first trial with sample tours. The third site (sighting
+  reports) is not built yet. The scripted demo chat (no key) still shows the old Ocean Conditions example.

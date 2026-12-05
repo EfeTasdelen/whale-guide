@@ -1,0 +1,87 @@
+# Flukeline Whale Tours (second site, trial)
+
+A whale-watching tour booking site with its own agent, built as the second site of
+Deepwatch's agent chain: **Deepwatch (plan) → Flukeline (go)**. It lists seven sample
+tours by made-up operators at four of Deepwatch's watching spots (Cape Cod Bay, Monterey
+Bay, Húsavík, Pico and Faial in the Azores). Every tour carries an **ethics badge**.
+
+All operators, tours, prices and reservations are sample data. Nothing is reserved or
+charged, and reservations live in the page (or the booking window) until it is reloaded.
+
+It is adapted from the challenge's `harbor_tours_agentified` example
+([agentic-web](https://github.com/cognizant-ai-labs/agentic-web), Apache 2.0): the basket,
+reservation, cancel, bridge and booking-window code come from there. `runtime/` is a copy
+of Deepwatch's own `runtime/`.
+
+## Run it
+
+From the repository root, in two terminals (or double-click `start.bat` and `start-tours.bat`):
+
+```shell
+python tools/serve.py 5520          # Deepwatch  -> http://localhost:5520
+python tools/serve.py 5530 tours    # Flukeline  -> http://127.0.0.1:5530
+```
+
+The two sites use different host names (`localhost` and `127.0.0.1`) on purpose: on one
+host name the runtime's saved AI key would be shared between them.
+
+## Ethics badges
+
+Each tour lists which of six practices it follows: keeps the legal distance (500 yards
+from right whales), slows to 10 knots near whales, stays at most 30 minutes with one
+group, a naturalist on board, never puts guests in the water with whales, shares
+sightings with researchers. All 6 earn **gold**, 4 or 5 **silver**, fewer **no badge**
+(`TourData.badgeOf` in `js/tour-data.js`). `find_departures` lists gold tours first.
+
+| Tour | Spot | Badge | Season |
+|---|---|---|---|
+| Stellwagen Bank Naturalist Cruise | Cape Cod Bay | Gold | Apr–Oct |
+| Bay Express Whale Watch | Cape Cod Bay | None | May–Oct |
+| Quiet Fluke Sail | Cape Cod Bay | Silver | Jun–Sep, weekends |
+| Monterey Canyon Biologist Trip | Monterey Bay | Gold | All year |
+| Monterey Express Whale Run | Monterey Bay | None | All year |
+| Skjálfandi Oak Schooner | Húsavík | Silver | May–Sep |
+| Pico Lookout Whale Trip | Pico and Faial | Gold | Apr–Oct |
+
+Spot ids and species ids are the ones Deepwatch uses (`cape-cod`, `humpback`, ...).
+Online booking opens 300 days ahead, so next summer's Cape Cod tours can be tried now.
+
+## The chain with Deepwatch, step by step
+
+1. The visitor asks Deepwatch's Guide for a trip. The Guide suggests a species and a
+   spot rated good (its Trip Planner reads Deepwatch's spot ethics ratings).
+2. Before contacting Flukeline, the Guide says what it will send (spot, date, party)
+   and the runtime shows a **consent card**: "Contact Flukeline Whale Tours on your
+   behalf?", with the host `127.0.0.1:5530` and the request text. Nothing reaches
+   Flukeline before **Allow**.
+3. Flukeline's network then runs in the visitor's browser, on Deepwatch's model. It can
+   only use the reads Flukeline's bridge shares with `http://localhost:5520`
+   (`bridge/bridge-actions.js`): `get_tours_state`, `find_departures`,
+   `get_good_to_know`. They run in a hidden frame on Flukeline's own origin.
+4. The Guide offers the gold-badge tours first.
+5. When the visitor picks a tour and says to book, the Guide asks Flukeline again (a
+   second consent card). Flukeline's `book_departure` asks to **open Flukeline's own
+   window**. There the visitor sees the trip, the ethics badge, the price and "what
+   localhost:5520 sent us" (tour, date, time, tickets), and types their name, email and
+   phone. Deepwatch's chat gets back only the reservation code and the trip.
+
+## Tests
+
+```shell
+node --test "tours/tests/*.test.mjs"
+```
+
+31 tests: the network and its actions with the real runtime and a scripted model
+(`agentified.test.mjs`), the shared reads and booking (`bridge_actions.test.mjs`), and the
+whale-tour rules: badges, seasons, spot filter, prices (`whale_tours.test.mjs`).
+
+`flukeline_tours.network.json` is built from `flukeline_tours.hocon`. Edit the `.hocon`,
+then rebuild with the challenge's `build_network.mjs`, as for Deepwatch.
+
+## Before hosting
+
+Replace `http://127.0.0.1:5530` and `http://localhost:5520` with the real https
+addresses in: `deepwatch.hocon` (`tools`, `link_labels`, the partner link in
+`partner_rules`), Deepwatch's `agent-manifest.json` (`allowed_peers`), and here in
+`bridge/bridge-actions.js` and `bridge/booking-window.js` (`CALLERS`). Then rebuild both
+networks.

@@ -1,6 +1,6 @@
 /* Live agent network diagram at the top of the chat panel.
    Shows which agent is speaking, animates each handoff along its link, flashes site action calls,
-   and shows the consent state of the link to the other site (Ocean Conditions).
+   and shows the consent state of the link to the other site (Flukeline Whale Tours, the tour booking site).
    chat.js calls: AgentNet.activate(id), AgentNet.pass(from, to), AgentNet.action(name, ok), AgentNet.consent(state).
    The <ol id="agents"> list stays in the page for screen readers; this drawing is decorative (aria-hidden). */
 (function () {
@@ -14,12 +14,11 @@
     'species-expert':      { x: 40,  y: 112, label: 'Species Expert', mark: 'S' },
     'trip-planner':        { x: 206, y: 112, label: 'Trip Planner', mark: 'T' },
     'conservation-expert': { x: 122, y: 112, label: 'Conservation', mark: 'C' },
-    'sea-advisor':         { x: 318, y: 112, label: 'Sea Advisor', mark: 'O', external: true },
+    'tour-agent':          { x: 312, y: 112, label: 'Tour Agent', mark: 'F', external: true },
   };
   const EDGES = [
     ['guide', 'species-expert'], ['guide', 'trip-planner'], ['guide', 'conservation-expert'],
-    ['trip-planner', 'sea-advisor'],
-    ['sea-advisor', 'guide'],
+    ['guide', 'tour-agent'],
   ];
   const BOUNDARY_X = 262;
 
@@ -32,7 +31,7 @@
 
   function edgePath(a, b) {
     const A = NODES[a], B = NODES[b];
-    if (a === 'sea-advisor' || b === 'sea-advisor') {
+    if (a === 'tour-agent' || b === 'tour-agent') {
       if ((a === 'guide') || (b === 'guide')) {
         // the reply from the other site curves back over the top to the Guide
         const [P, Q] = a === 'guide' ? [A, B] : [B, A];
@@ -50,13 +49,13 @@
   el('rect', { x: 2, y: 2, width: BOUNDARY_X - 8, height: 164, rx: 12, class: 'net-site' }, svg);
   el('rect', { x: BOUNDARY_X + 4, y: 2, width: 354 - BOUNDARY_X, height: 164, rx: 12, class: 'net-site net-site-ext' }, svg);
   el('text', { x: 14, y: 18, class: 'net-site-label' }, svg).textContent = 'DEEPWATCH';
-  el('text', { x: BOUNDARY_X + 14, y: 18, class: 'net-site-label' }, svg).textContent = 'OCEAN';
-  el('text', { x: BOUNDARY_X + 14, y: 29, class: 'net-site-label' }, svg).textContent = 'CONDITIONS';
+  el('text', { x: BOUNDARY_X + 14, y: 18, class: 'net-site-label' }, svg).textContent = 'FLUKELINE';
+  el('text', { x: BOUNDARY_X + 14, y: 29, class: 'net-site-label' }, svg).textContent = 'TOURS';
 
   const edgesG = el('g', {}, svg);
   const edges = {};
   EDGES.forEach(([a, b]) => {
-    const p = el('path', { d: edgePath(a, b), class: 'net-edge' + (a === 'sea-advisor' || b === 'sea-advisor' ? ' net-edge-ext' : '') }, edgesG);
+    const p = el('path', { d: edgePath(a, b), class: 'net-edge' + (a === 'tour-agent' || b === 'tour-agent' ? ' net-edge-ext' : '') }, edgesG);
     edges[a + '>' + b] = p;
   });
 
@@ -145,8 +144,8 @@
       : state === 'allowed'
         ? 'M-4,0.5 L-1,3.5 L4.5,-3'
         : 'M-3.5,-0.5 v-2 a3.5,3.5 0 0 1 7,0 v2 M-4.5,-0.5 h9 v6 h-9 z');
-    edges['trip-planner>sea-advisor'].classList.toggle('blocked', state === 'denied');
-    if (state === 'allowed') nodes['sea-advisor'].classList.add('loaded');
+    edges['guide>tour-agent'].classList.toggle('blocked', state === 'denied');
+    if (state === 'allowed') nodes['tour-agent'].classList.add('loaded');
   }
 
   activate('guide');

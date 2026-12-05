@@ -152,7 +152,7 @@
     addTrace(`manifest fetched <code>${OCEAN_ORIGIN}/agent-manifest.json</code>`);
     await wait(400);
     addTrace('network validated <code>sea-advisor</code> · 1 agent · no tools');
-    document.querySelector('[data-agent="sea-advisor"]').classList.add('loaded');
+    document.querySelector('[data-agent="sea-advisor"]')?.classList.add('loaded');
     await handOff('trip-planner', 'sea-advisor');
     await typing(1300);
     const cond = DEMO_CONDITIONS[r.oceanConditionsRegion] || DEMO_CONDITIONS.iceland;
