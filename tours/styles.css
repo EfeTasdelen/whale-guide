@@ -880,3 +880,7 @@ body > dialog:not(.assistant-review) {
 
 /* The key settings stay hidden: Flukeline's server pays for the model. */
 .assistant-settings[hidden] { display: none !important; }
+/* Visitors never see the runtime's model status ("API key required") or its developer
+   trace button. The trace still opens with ?dev=1 in the address. */
+#agent-app .ns-llmbadge,
+#agent-app .ns-devtoggle { display: none !important; }

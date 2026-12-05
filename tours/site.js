@@ -66,9 +66,12 @@ export class AssistantMount {
       const hasKey = Boolean(engine.byokKey) && engine.byokKey !== "demo";
       const siteFunded = engine.top?.manifest?.llm_router?.publisher_funded === true;
       const needsKey = !engine.mockLLM && !hasKey && !siteFunded;
-      status.textContent = needsKey
-        ? "The assistant is offline right now (start Flukeline with start-tours.bat and a key in tours/backend/.env). You can still use the page directly."
-        : "Assistant connected to this page.";
+      status.textContent = needsKey ? AssistantMount.OFFLINE : "Assistant connected to this page.";
+      if (needsKey) {
+        AssistantMount.goOffline();
+        // The chat says it once; the line above the chat would only repeat it.
+        status.hidden = true;
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }
@@ -85,6 +88,31 @@ export class AssistantMount {
    * Replace the runtime's general first chat message with GREETING. "New chat" keeps the
    * first message, so the greeting stays for the whole visit.
    */
+  /**
+   * What visitors see when the assistant cannot answer, such as when Flukeline's server
+   * is not running. Nothing technical: the runtime's own text asks for an AI key, which
+   * visitors here never need.
+   */
+  static OFFLINE = "Our assistant is taking a short break. You can still browse the tours, find free places and book right here on this page.";
+
+  /**
+   * Show the friendly offline note in place of the runtime's key instructions, and turn
+   * off the chat box, so a visitor is never asked for an AI key.
+   */
+  static goOffline() {
+    const first = document.querySelector("#ns-msgs .ns-msg.bot");
+    if (first) {
+      first.textContent = AssistantMount.OFFLINE;
+    }
+    for (const control of document.querySelectorAll("#agent-app .ns-inputbar input, #agent-app .ns-inputbar button")) {
+      control.disabled = true;
+    }
+    const input = document.querySelector("#agent-app .ns-inputbar input");
+    if (input) {
+      input.placeholder = "The assistant is taking a short break";
+    }
+  }
+
   static greet() {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
